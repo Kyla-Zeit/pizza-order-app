@@ -61,39 +61,63 @@ public class PizzaOrderAppController implements Initializable
 	    }    
 
 	    @FXML
-	    private void btnOrder_Clicked(ActionEvent event) 
+	    private void btnOrder_Clicked(ActionEvent event)
 	    {
-	        Pizza pizza = new Pizza();
-	        
+	        String type;
+	        double price;
+
 	        if (rdbtMeat.isSelected())
 	        {
-	            pizza.setType(1);
-	            pizza.setSize(cbSize.getSelectionModel().getSelectedIndex());
-	            pizza.setPrice(13.99);
-	            pizza.setQuantity(Integer.parseInt(tfQuantity.getText()));
-	            taSummary.appendText("Type: " + rdbtMeat.getText() + "\nPrice: $" + pizza.getPrice() + "\nQuantity: " + pizza.getQuantity() + "\nSize: " + pizza.getSize()  + "\n------------" + "\nTotal: $" + pizza.getTotal());	            
-	        } 
+	            type = rdbtMeat.getText().trim();
+	            price = 13.99;
+	        }
 	        else if (rdbtHawaiian.isSelected())
 	        {
-	            pizza.setType(2);
-	            pizza.setSize(cbSize.getSelectionModel().getSelectedIndex());
-	            pizza.setPrice(21.50);
-	            pizza.setQuantity(Integer.parseInt(tfQuantity.getText()));
-	            taSummary.appendText("Type: " + rdbtHawaiian.getText() + "\nPrice: $" + pizza.getPrice() + "\nQuantity: " + pizza.getQuantity() + "\nSize: " + pizza.getSize()  + "\n------------" + "\nTotal: $" + pizza.getTotal());	 
-
-	        } 
+	            type = rdbtHawaiian.getText().trim();
+	            price = 21.50;
+	        }
 	        else if (rdbtVegetarian.isSelected())
 	        {
-	            pizza.setType(3);
-	            pizza.setSize(cbSize.getSelectionModel().getSelectedIndex());
-	            pizza.setPrice(16.95);
-	            pizza.setQuantity(Integer.parseInt(tfQuantity.getText()));
-	            taSummary.appendText("Type: " + rdbtVegetarian.getText() + "\nPrice: $" + pizza.getPrice() + "\nQuantity: " + pizza.getQuantity() + "\nSize: " + pizza.getSize()  + "\n------------" + "\nTotal: $" + pizza.getTotal());	 
-
-	        } 
-	        else {
-	            taSummary.appendText("---Please select a Pizza!---\n");
+	            type = rdbtVegetarian.getText().trim();
+	            price = 16.95;
 	        }
+	        else
+	        {
+	            taSummary.appendText("---Please select a Pizza!---\n");
+	            return;
+	        }
+
+	        String size = cbSize.getValue();
+	        if (size == null)
+	        {
+	            taSummary.appendText("---Please select a size!---\n");
+	            return;
+	        }
+
+	        int quantity;
+	        try
+	        {
+	            quantity = Integer.parseInt(tfQuantity.getText().trim());
+	        }
+	        catch (NumberFormatException | NullPointerException ex)
+	        {
+	            taSummary.appendText("---Please enter a whole-number quantity!---\n");
+	            return;
+	        }
+
+	        if (quantity <= 0)
+	        {
+	            taSummary.appendText("---Quantity must be at least 1!---\n");
+	            return;
+	        }
+
+	        Pizza pizza = new Pizza();
+	        pizza.setPrice(price);
+	        pizza.setQuantity(quantity);
+
+	        taSummary.appendText(String.format(
+	                "Type: %s%nPrice: $%.2f%nQuantity: %d%nSize: %s%n------------%nTotal: $%.2f%n%n",
+	                type, pizza.getPrice(), pizza.getQuantity(), size, pizza.getTotal()));
 	    }
 
 	    @FXML
